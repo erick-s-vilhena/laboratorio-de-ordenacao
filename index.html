@@ -167,7 +167,10 @@ summary { cursor: pointer; text-underline-offset: .18em; }
           <button type="button" class="square" id="remove" aria-label="Remover último valor">−</button>
           <output id="length" aria-live="polite"></output>
           <button type="button" class="square" id="add" aria-label="Adicionar valor">+</button>
-          <button type="button" id="shuffle">Misturar</button>
+          <div class="actions">
+            <button type="button" id="shuffle">Misturar</button>
+            <button type="button" id="fill" title="Gerar novos valores para toda a lista">Preencher</button>
+          </div>
         </div>
       </div>
       <div class="inputs" id="inputs"></div>
@@ -629,7 +632,8 @@ function* bucketSort(values, step) {
   }
 }
 
-const benchmarkSizes = [1, 5, 10, 15, 20, 25, 30];
+const maxPositions = 20;
+const benchmarkSizes = [1, 5, 10, 15, maxPositions];
 const timeUnits = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 3});
 const timeSeries = [
   {key: 'min', color: '#276742', dash: []},
@@ -700,7 +704,7 @@ function drawTimingPlot(canvas, points) {
   const right = bounds.width - 14;
   const top = 10;
   const bottom = bounds.height - 25;
-  const x = n => left + (n - 1) / 29 * (right - left);
+  const x = n => left + (n - 1) / (maxPositions - 1) * (right - left);
   const y = value => bottom - value / yTop * (bottom - top);
   context.font = '12px system-ui, sans-serif';
   context.fillStyle = '#43536f';
@@ -993,9 +997,9 @@ function resetDraft() {
   timingRun = null;
   results.hidden = true;
   const count = inputs.childElementCount;
-  byId('length').textContent = count + ' / 30';
+  byId('length').textContent = count + ' / ' + maxPositions;
   byId('remove').disabled = count === 1;
-  byId('add').disabled = count === 30;
+  byId('add').disabled = count === maxPositions;
   byId('shuffle').disabled = count === 1;
   byId('step-number').textContent = '';
   drawFrame({
@@ -1111,7 +1115,7 @@ resetDraft();
 inputs.addEventListener('input', resetDraft);
 selectAlgorithm.addEventListener('change', resetDraft);
 byId('add').addEventListener('click', () => {
-  if (inputs.childElementCount >= 30) return;
+  if (inputs.childElementCount >= maxPositions) return;
   addCell();
   resetDraft();
   if (byId('add').disabled) inputs.lastElementChild.querySelector('input').focus();
@@ -1132,6 +1136,12 @@ byId('shuffle').addEventListener('click', () => {
     if (different !== -1) exchange(values, 0, different);
   }
   [...inputs.querySelectorAll('input')].forEach((field, index) => { field.value = values[index]; });
+  resetDraft();
+});
+byId('fill').addEventListener('click', () => {
+  for (const field of inputs.querySelectorAll('input')) {
+    field.value = 1 + Math.floor(Math.random() * 99);
+  }
   resetDraft();
 });
 setup.addEventListener('submit', event => {
