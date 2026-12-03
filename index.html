@@ -90,7 +90,22 @@ select { padding: .4rem .65rem; max-width: 100%; }
 .explanation { background: var(--navy); color: white; min-height: 12rem; }
 .explanation p:last-child { margin-top: .45rem; color: #e1e7fa; }
 .step-kind { color: var(--lime); font-size: .86rem; font-weight: 650; margin-bottom: .25rem; }
-.auxiliary { margin-top: .75rem; border-top: 1px solid #ccd6e9; padding-top: .6rem; color: var(--muted); overflow-wrap: anywhere; }
+.auxiliary { margin-top: .75rem; border-top: 1px solid #ccd6e9; padding-top: .6rem; }
+.auxiliary h4 { margin: 0 0 .55rem; font-size: .95rem; }
+.aux-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .42rem; }
+.aux-group { min-width: 0; padding: .4rem .5rem; border: 1px solid #cad5e9; border-radius: .5rem; background: #f8faff; }
+.aux-group-active { border-color: #819dce; background: #e5edff; }
+.aux-group strong, .aux-note { font-size: .83rem; }
+.aux-group strong { display: block; margin-bottom: .28rem; }
+.aux-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem; color: var(--muted); font-size: .85rem; }
+.aux-chip { position: relative; display: inline-grid; place-items: center; min-width: 2rem; min-height: 1.85rem; padding: .1rem .3rem; background: white; color: var(--ink); border: 1px solid #aebfda; border-radius: .36rem; font-size: .85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.aux-focus { background: var(--active); border-color: #89682c; }
+.aux-note { margin-top: .45rem; color: var(--muted); }
+.heap-scroll { overflow-x: auto; padding-block: .15rem; }
+.heap-tree { position: relative; min-width: max(100%,var(--heap-width)); height: var(--heap-height); }
+.heap-node { position: absolute; translate: -50% 0; z-index: 1; min-width: 2.3rem; min-height: 2rem; font-size: .8rem; }
+.heap-branch { position: absolute; height: 3rem; --branch-direction: to top right; background: linear-gradient(var(--branch-direction), transparent calc(50% - .75px), #9aacc8 calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)); }
+.heap-branch.to-left { --branch-direction: to bottom right; }
 .playback { display: flex; justify-content: space-between; align-items: end; gap: .75rem; flex-wrap: wrap; }
 .speed { display: flex; align-items: center; gap: .5rem; }
 .speed label { margin: 0; }
@@ -323,7 +338,7 @@ summary { cursor: pointer; text-underline-offset: .18em; }
 
 function makeSteps(input, algorithm) {
   const values = input.slice();
-  const snapshot = (kind, title, detail, active = [], range = null, auxiliary = '') => ({
+  const snapshot = (kind, title, detail, active = [], range = null, auxiliary = null) => ({
     values: values.slice(), kind, title, detail, active, range, auxiliary,
   });
   return [
@@ -411,7 +426,12 @@ function* mergeSort(values, step) {
     if (start >= end) return;
     const middle = Math.floor((start + end) / 2);
     const range = [start, end];
-    if (step) yield step('marco', 'Dividir o trecho', 'Separe as posições ' + (start + 1) + ' a ' + (middle + 1) + ' das posições ' + (middle + 2) + ' a ' + (end + 1) + '.', [middle, middle + 1], range);
+    if (step) yield step('marco', 'Dividir o trecho', 'Separe as posições ' + (start + 1) + ' a ' + (middle + 1) + ' das posições ' + (middle + 2) + ' a ' + (end + 1) + '.', [middle, middle + 1], range, {
+      kind: 'merge', title: 'Divisão da lista', groups: [
+        {label: 'Esquerda', values: values.slice(start, middle + 1)},
+        {label: 'Direita', values: values.slice(middle + 1, end + 1)},
+      ],
+    });
     yield* split(start, middle);
     yield* split(middle + 1, end);
     const left = values.slice(start, middle + 1);
@@ -424,8 +444,13 @@ function* mergeSort(values, step) {
         ? 'Entre ' + left[l] + ' e ' + right[r] + ', copie o menor. Em caso de empate, use o grupo esquerdo.'
         : 'Copie o próximo valor do ' + (fromLeft ? 'grupo esquerdo' : 'grupo direito') + ', pois o outro grupo já terminou.');
       values[index] = fromLeft ? left[l++] : right[r++];
-      if (step) yield step('escrita', 'Intercalar as duas partes', detail + ' A posição ' + (index + 1) + ' recebe ' + values[index] + '.', [index], range,
-        'Ainda a copiar · Esquerda: ' + (left.slice(l).join(', ') || 'vazia') + ' · Direita: ' + (right.slice(r).join(', ') || 'vazia'));
+      if (step) yield step('escrita', 'Intercalar as duas partes', detail + ' A posição ' + (index + 1) + ' recebe ' + values[index] + '.', [index], range, {
+        kind: 'merge', title: 'Intercalação', groups: [
+          {label: 'Esquerda', values: left.slice(l)},
+          {label: 'Direita', values: right.slice(r)},
+          {label: 'Trecho intercalado', values: values.slice(start, index + 1), active: true, focus: index - start},
+        ],
+      });
     }
   }
   yield* split(0, values.length - 1);
@@ -467,21 +492,25 @@ function* heapSort(values, step) {
       const parent = values[root];
       const largestChild = values[child];
       if (parent >= largestChild) {
-        if (step) yield step('comparacao', 'Manter o pai no heap', parent + ' ≥ ' + largestChild + '. O pai já é maior ou igual ao maior filho.', [root, child], range);
+        if (step) yield step('comparacao', 'Manter o pai no heap', parent + ' ≥ ' + largestChild + '. O pai já é maior ou igual ao maior filho.', [root, child], range,
+          {kind: 'heap', title: 'Árvore do heap', length});
         break;
       }
       exchange(values, root, child);
-      if (step) yield step('troca', 'Subir o maior filho', largestChild + ' sobe acima de ' + parent + '. O ajuste continua na posição para a qual o pai desceu.', [root, child], range);
+      if (step) yield step('troca', 'Subir o maior filho', largestChild + ' sobe acima de ' + parent + '. O ajuste continua na posição para a qual o pai desceu.', [root, child], range,
+        {kind: 'heap', title: 'Árvore do heap', length});
       root = child;
     }
   }
   if (values.length < 2) return;
-  if (step) yield step('marco', 'Construir o heap máximo', 'Na lista, a posição p tem filhos nas posições 2p e 2p + 1, quando existem. Os ajustes sobem os maiores valores.');
+  if (step) yield step('marco', 'Construir o heap máximo', 'Na lista, a posição p tem filhos nas posições 2p e 2p + 1, quando existem. Os ajustes sobem os maiores valores.', [], null,
+    {kind: 'heap', title: 'Árvore durante a construção', length: values.length});
   for (let parent = Math.floor(values.length / 2) - 1; parent >= 0; parent--) yield* sift(parent, values.length);
   for (let end = values.length - 1; end > 0; end--) {
     const maximum = values[0];
     exchange(values, 0, end);
-    if (step) yield step('troca', 'Extrair o máximo', maximum + ' sai da raiz e fica na posição definitiva ' + (end + 1) + '.', [0, end], [0, end]);
+    if (step) yield step('troca', 'Extrair o máximo', maximum + ' sai da raiz e fica na posição definitiva ' + (end + 1) + '.', [0, end], [0, end],
+      {kind: 'heap', title: 'Árvore após a extração de ' + maximum, length: end});
     yield* sift(0, end);
   }
 }
@@ -491,21 +520,43 @@ function* countingSort(values, step) {
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const counts = Array(maximum - minimum + 1).fill(0);
-  if (step) yield step('marco', 'Preparar as contagens', 'A faixa de ' + minimum + ' até ' + maximum + ' tem ' + counts.length + ' posições no vetor de frequências.');
+  function frequencyData(focus) {
+    return {
+      kind: 'frequency', title: 'Frequências dos valores',
+      entries: counts.flatMap((count, index) => count ? [{value: index + minimum, count}] : []),
+      focus,
+    };
+  }
+  if (step) yield step('marco', 'Preparar as contagens', 'A faixa de ' + minimum + ' até ' + maximum + ' tem ' + counts.length + ' posições no vetor de frequências.',
+    [], null, frequencyData());
   for (let i = 0; i < values.length; i++) {
     const value = values[i];
     counts[value - minimum]++;
-    if (step) yield step('grupo', 'Contar uma ocorrência', value + ' aparece ' + counts[value - minimum] + ' vez(es) entre os valores já lidos.', [i]);
+    if (step) yield step('grupo', 'Contar uma ocorrência', value + ' aparece ' + counts[value - minimum] + ' vez(es) entre os valores já lidos.', [i], null, frequencyData(value));
   }
   let position = 0;
   for (let i = 0; i < counts.length; i++) {
     for (let repeat = 0; repeat < counts[i]; repeat++) {
       const value = i + minimum;
       values[position] = value;
-      if (step) yield step('escrita', 'Reconstruir em ordem crescente', 'A frequência de ' + value + ' determina quantas vezes ele entra na lista. Escreva ' + value + ' na posição ' + (position + 1) + '.', [position]);
+      if (step) yield step('escrita', 'Reconstruir em ordem crescente', 'A frequência de ' + value + ' determina quantas vezes ele entra na lista. Escreva ' + value + ' na posição ' + (position + 1) + '.', [position],
+        null, frequencyData(value));
       position++;
     }
   }
+}
+
+function groupData(kind, title, groups, active, consumed, focus) {
+  const showRemaining = consumed !== null;
+  const labelled = groups.flatMap((group, index) => {
+    const values = showRemaining && index < active ? []
+      : group.slice(showRemaining && index === active ? consumed : 0);
+    if (!values.length && index !== active) return [];
+    const label = kind === 'bucket' ? 'Balde ' + (index + 1) : 'Dígito ' + index;
+    return [{label, values, active: index === active, focus: index === active ? focus : undefined}];
+  });
+  const hidden = groups.length - labelled.length;
+  return {kind, title, groups: labelled, note: hidden ? hidden + (hidden === 1 ? ' grupo vazio oculto.' : ' grupos vazios ocultos.') : ''};
 }
 
 function* radixSort(values, step) {
@@ -515,18 +566,21 @@ function* radixSort(values, step) {
   if (step && offset) yield step('marco', 'Deslocar as chaves', 'Use a chave valor + ' + offset + ' para calcular dígitos. Essa transformação mantém a ordem e permite números negativos.');
   for (let place = 1; place <= Math.max(1, maximum); place *= 10) {
     const groups = Array.from({length: 10}, () => []);
+    const title = step && 'Grupos por dígito · peso ' + place;
     for (let i = 0; i < values.length; i++) {
       const value = values[i];
       const digit = Math.floor((value + offset) / place) % 10;
       groups[digit].push(value);
       if (step) yield step('grupo', 'Agrupar pelo dígito', 'Na casa de peso ' + place + ', a chave de ' + value + ' tem dígito ' + digit + '. Coloque o valor ao fim do grupo ' + digit + '.', [i], null,
-        'Grupo ' + digit + ' · ' + groups[digit].join(', '));
+        groupData('radix', title, groups, digit, null, groups[digit].length - 1));
     }
     let position = 0;
     for (const [digit, group] of groups.entries()) {
+      let consumed = 0;
       for (const value of group) {
         values[position] = value;
-        if (step) yield step('escrita', 'Reunir os grupos em ordem', 'Retire ' + value + ' do grupo ' + digit + ' e escreva na posição ' + (position + 1) + ', mantendo a ordem interna do grupo.', [position]);
+        if (step) yield step('escrita', 'Reunir os grupos em ordem', 'Retire ' + value + ' do grupo ' + digit + ' e escreva na posição ' + (position + 1) + ', mantendo a ordem interna do grupo.', [position], null,
+          groupData('radix', title, groups, digit, ++consumed));
         position++;
       }
     }
@@ -543,7 +597,7 @@ function* bucketSort(values, step) {
     const bucket = Math.floor((value - minimum) * buckets.length / span);
     buckets[bucket].push(value);
     if (step) yield step('grupo', 'Distribuir por faixa', value + ' pertence à faixa do balde ' + (bucket + 1) + ' de ' + buckets.length + '.', [i], null,
-      'Balde ' + (bucket + 1) + ' · ' + buckets[bucket].join(', '));
+      groupData('bucket', 'Distribuição por baldes', buckets, bucket, null, buckets[bucket].length - 1));
   }
   let position = 0;
   for (const [index, bucket] of buckets.entries()) {
@@ -554,18 +608,22 @@ function* bucketSort(values, step) {
         const right = bucket[j];
         if (left <= right) {
           if (step) yield step('comparacao', 'Checar a ordem dentro do balde ' + (index + 1),
-            left + ' ≤ ' + right + '. Estes vizinhos já estão na ordem crescente.');
+            left + ' ≤ ' + right + '. Estes vizinhos já estão na ordem crescente.', [], null,
+            groupData('bucket', 'Ordenação dentro dos baldes', buckets, index, 0, j));
           break;
         }
         exchange(bucket, j - 1, j);
         if (step) yield step('troca', 'Ordenar dentro do balde ' + (index + 1),
-          right + ' passa para antes de ' + left + ' dentro do balde.', [], null, 'Balde ' + (index + 1) + ' · ' + bucket.join(', '));
+          right + ' passa para antes de ' + left + ' dentro do balde.', [], null,
+          groupData('bucket', 'Ordenação dentro dos baldes', buckets, index, 0, j - 1));
         j--;
       }
     }
+    let consumed = 0;
     for (const value of bucket) {
       values[position] = value;
-      if (step) yield step('escrita', 'Concatenar os baldes', 'Copie ' + value + ' do balde ' + (index + 1) + ' para a posição ' + (position + 1) + '.', [position]);
+      if (step) yield step('escrita', 'Concatenar os baldes', 'Copie ' + value + ' do balde ' + (index + 1) + ' para a posição ' + (position + 1) + '.', [position], null,
+        groupData('bucket', 'Retirada em ordem de faixa', buckets, index, ++consumed));
       position++;
     }
   }
@@ -694,6 +752,7 @@ const play = byId('play');
 const end = byId('end');
 const speed = byId('speed');
 const track = byId('track');
+const auxiliary = byId('auxiliary');
 const results = byId('results');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const timingData = byId('timing-data');
@@ -746,11 +805,33 @@ function valuesFromFields(showErrors = false) {
   return invalid ? null : fields.map(field => field.valueAsNumber);
 }
 
-function drawTrack(frame, animate) {
+function capturePositions(container, animate) {
   const oldPositions = new Map();
   if (animate && !reducedMotion.matches) {
-    for (const tile of track.children) oldPositions.set(tile.dataset.key, tile.getBoundingClientRect());
+    for (const tile of container.querySelectorAll('[data-key]')) {
+      oldPositions.set(tile.dataset.key, tile.getBoundingClientRect());
+    }
   }
+  return oldPositions;
+}
+
+function animatePositions(container, oldPositions) {
+  if (!oldPositions.size || typeof Element.prototype.animate !== 'function') return;
+  for (const tile of container.querySelectorAll('[data-key]')) {
+    const old = oldPositions.get(tile.dataset.key);
+    const current = tile.getBoundingClientRect();
+    if (old && (old.left !== current.left || old.top !== current.top)) {
+      const delta = 'translate(' + (old.left - current.left) + 'px,' + (old.top - current.top) + 'px)';
+      tile.animate([{transform: delta, zIndex: 1}, {transform: 'translate(0,0)', zIndex: 1}],
+        {duration: 210, easing: 'ease-out'});
+    } else if (!old) {
+      tile.animate([{opacity: .45}, {opacity: 1}], {duration: 210});
+    }
+  }
+}
+
+function drawTrack(frame, animate) {
+  const oldPositions = capturePositions(track, animate);
   const seen = new Map();
   const tiles = frame.values.map((value, index) => {
     const tile = document.createElement('li');
@@ -772,18 +853,113 @@ function drawTrack(frame, animate) {
     return tile;
   });
   track.replaceChildren(...tiles);
-  if (!oldPositions.size || typeof Element.prototype.animate !== 'function') return;
-  for (const tile of tiles) {
-    const old = oldPositions.get(tile.dataset.key);
-    const current = tile.getBoundingClientRect();
-    if (old && (old.left !== current.left || old.top !== current.top)) {
-      const delta = 'translate(' + (old.left - current.left) + 'px,' + (old.top - current.top) + 'px)';
-      tile.animate([{transform: delta, zIndex: 1}, {transform: 'translate(0,0)', zIndex: 1}],
-        {duration: 210, easing: 'ease-out'});
-    } else if (!old) {
-      tile.animate([{opacity: .45}, {opacity: 1}], {duration: 210});
+  animatePositions(track, oldPositions);
+}
+
+function heapPosition(index) {
+  const level = Math.floor(Math.log2(index + 1));
+  const columns = 2 ** level;
+  return {level, x: 100 * (index - columns + 1.5) / columns};
+}
+
+function drawHeap(frame, makeChip) {
+  const viewport = document.createElement('div');
+  const tree = document.createElement('div');
+  viewport.className = 'heap-scroll';
+  viewport.setAttribute('role', 'region');
+  viewport.setAttribute('aria-label', 'Representação do heap em árvore');
+  tree.className = 'heap-tree';
+  const {length} = frame.auxiliary;
+  const bottomLevel = heapPosition(length - 1).level;
+  tree.style.setProperty('--heap-width', (2 ** bottomLevel * 2.5) + 'rem');
+  tree.style.setProperty('--heap-height', (bottomLevel * 3 + 2.2) + 'rem');
+  frame.values.slice(0, length).forEach((value, index) => {
+    const {level, x} = heapPosition(index);
+    const tile = makeChip(value, frame.active.includes(index));
+    tile.classList.add('heap-node');
+    tile.style.left = x + '%';
+    tile.style.top = level * 3 + 'rem';
+    const accessibleName = 'Posição ' + (index + 1) + ', valor ' + value;
+    tile.title = accessibleName;
+    tile.setAttribute('aria-label', accessibleName);
+    if (index > 0) {
+      const parent = heapPosition(Math.floor((index - 1) / 2));
+      const branch = document.createElement('span');
+      branch.className = 'heap-branch ' + (x < parent.x ? 'to-left' : 'to-right');
+      branch.setAttribute('aria-hidden', 'true');
+      branch.style.left = Math.min(parent.x, x) + '%';
+      branch.style.width = Math.abs(parent.x - x) + '%';
+      branch.style.top = (parent.level * 3 + 1) + 'rem';
+      tree.append(branch);
+    }
+    tree.append(tile);
+  });
+  viewport.append(tree);
+  return viewport;
+}
+
+function drawAuxiliary(frame, animate) {
+  const state = frame.auxiliary;
+  if (!state) {
+    auxiliary.hidden = true;
+    auxiliary.replaceChildren();
+    return;
+  }
+
+  const oldPositions = capturePositions(auxiliary, animate);
+  const previousTree = auxiliary.querySelector('.heap-scroll');
+  const treeScroll = previousTree?.scrollLeft ?? 0;
+  const title = document.createElement('h4');
+  const occurrence = new Map();
+  title.textContent = state.title;
+  function makeChip(value, active, count) {
+    const chip = document.createElement('span');
+    const seen = (occurrence.get(value) ?? 0) + 1;
+    occurrence.set(value, seen);
+    chip.className = active ? 'aux-chip aux-focus' : 'aux-chip';
+    chip.dataset.key = state.kind + ':' + value + ':' + seen + ':' + (count ?? '');
+    chip.textContent = count === undefined ? value : value + ' × ' + count;
+    return chip;
+  }
+
+  auxiliary.hidden = false;
+  if (state.kind === 'heap') {
+    const tree = drawHeap(frame, makeChip);
+    auxiliary.replaceChildren(title, tree);
+    if (tree.scrollWidth > tree.clientWidth) {
+      tree.tabIndex = 0;
+      tree.scrollLeft = treeScroll;
+    }
+  } else if (state.kind === 'frequency') {
+    const counts = document.createElement('div');
+    counts.className = 'aux-chips';
+    counts.append(...state.entries.map(({value, count}) => makeChip(value, value === state.focus, count)));
+    if (!state.entries.length) counts.textContent = 'Nenhum valor contado.';
+    auxiliary.replaceChildren(title, counts);
+  } else {
+    const groups = document.createElement('div');
+    groups.className = 'aux-groups';
+    for (const group of state.groups) {
+      const card = document.createElement('div');
+      const label = document.createElement('strong');
+      const chips = document.createElement('div');
+      card.className = group.active ? 'aux-group aux-group-active' : 'aux-group';
+      label.textContent = group.label;
+      chips.className = 'aux-chips';
+      chips.append(...group.values.map((value, index) => makeChip(value, index === group.focus)));
+      if (!group.values.length) chips.textContent = 'Vazio';
+      card.append(label, chips);
+      groups.append(card);
+    }
+    auxiliary.replaceChildren(title, groups);
+    if (state.note) {
+      const note = document.createElement('p');
+      note.className = 'aux-note';
+      note.textContent = state.note;
+      auxiliary.append(note);
     }
   }
+  animatePositions(auxiliary, oldPositions);
 }
 
 function drawFrame(frame, animate = false) {
@@ -791,8 +967,7 @@ function drawFrame(frame, animate = false) {
   byId('step-kind').textContent = stepLabels[frame.kind];
   byId('explanation-title').textContent = frame.title;
   byId('explanation-text').textContent = frame.detail;
-  byId('auxiliary').hidden = !frame.auxiliary;
-  byId('auxiliary').textContent = frame.auxiliary || '';
+  drawAuxiliary(frame, animate);
 }
 
 function updateButtons() {
