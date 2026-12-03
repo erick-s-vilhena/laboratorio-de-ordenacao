@@ -122,12 +122,11 @@ select { padding: .4rem .65rem; max-width: 100%; }
 .axis-label { color: var(--muted); font-size: .84rem; }
 .axis-x { text-align: center; margin-bottom: .55rem; }
 #timing-plot { display: block; width: 100%; height: 13rem; }
-#timing-status, details { color: var(--muted); font-size: .9rem; }
-#timing-status:not(:empty), details p { margin-block: .45rem; }
+#timing-status { color: var(--muted); font-size: .9rem; }
+#timing-status:not(:empty) { margin-block: .45rem; }
 .chart table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .chart caption { text-align: left; margin: .3rem 0; }
 .chart td, .chart th { padding: .2rem .3rem; text-align: right; border-bottom: 1px solid #ccd8ef; }
-summary { cursor: pointer; text-underline-offset: .18em; }
 .footer { padding: 0 0 1.4rem; color: var(--muted); font-size: .92rem; }
 
 @media (max-width: 48rem) {
@@ -237,15 +236,11 @@ summary { cursor: pointer; text-underline-offset: .18em; }
             <p class="axis-label">Tempo por ordenação (µs)</p>
             <canvas id="timing-plot" aria-hidden="true"></canvas>
             <p class="axis-label axis-x">Quantidade de valores (n)</p>
-            <details>
-              <summary>Ver dados e método de medição</summary>
-              <p>Para cada tamanho, medimos 12 listas, incluindo entradas crescente, decrescente, com repetições e misturadas. Cada valor de tempo é a mediana de três lotes de ordenações, dividida pelo número de execuções por lote. As três linhas mostram o mínimo, a média aritmética e o máximo dessas estimativas.</p>
-              <table>
-                <caption>Tempo em microssegundos (µs)</caption>
-                <thead><tr><th scope="col">n</th><th scope="col">Melhor</th><th scope="col">Média</th><th scope="col">Pior</th></tr></thead>
-                <tbody id="timing-table"></tbody>
-              </table>
-            </details>
+            <table>
+              <caption>Tempo em microssegundos (µs)</caption>
+              <thead><tr><th scope="col">n</th><th scope="col">Melhor</th><th scope="col">Média</th><th scope="col">Pior</th></tr></thead>
+              <tbody id="timing-table"></tbody>
+            </table>
           </div>
         </section>
       </div>
