@@ -288,9 +288,9 @@ select { padding: .4rem .65rem; max-width: 100%; }
   },
   {
     id: 'quick', name: 'Quick Sort',
-    summary: 'Escolhe um pivô, particiona a lista e repete o processo dentro de cada lado.',
+    summary: 'Sorteia um pivô em cada trecho, particiona a lista e repete o processo em cada lado.',
     cases: ['Θ(n log n)', 'Θ(n log n)', 'Θ(n²)'], memory: 'Θ(log n) em média; Θ(n) no pior caso',
-    note: 'O último valor do trecho é o pivô. A média teórica pressupõe permutações aleatórias de valores distintos.',
+    note: 'O pivô é sorteado a cada partição. Com valores distintos, a complexidade média considera os possíveis sorteios. Listas com todos os valores iguais ainda podem gerar o pior caso.',
     run: quickSort,
   },
   {
@@ -443,13 +443,18 @@ function* mergeSort(values, step) {
   yield* split(0, values.length - 1);
 }
 
-function* quickSort(values, step) {
+function* quickSort(values, step, random = Math.random) {
   function* partition(start, end) {
     if (start >= end) return;
-    const pivot = values[end];
+    const pivotIndex = start + Math.floor(random() * (end - start + 1));
+    const pivot = values[pivotIndex];
     const range = [start, end];
     let boundary = start;
-    if (step) yield step('marco', 'Escolher o pivô', 'O último valor do trecho, ' + pivot + ', separará os valores menores ou iguais dos maiores.', [end], range);
+    if (step) yield step('marco', 'Sortear o pivô', 'A posição ' + (pivotIndex + 1) + ' foi sorteada. O valor ' + pivot + ' separará os valores menores ou iguais dos maiores.', [pivotIndex], range);
+    if (pivotIndex !== end) {
+      exchange(values, pivotIndex, end);
+      if (step) yield step('troca', 'Mover o pivô para o fim do trecho', 'O valor ' + pivot + ' vai para a posição ' + (end + 1) + ' enquanto o algoritmo compara os demais valores do trecho.', [pivotIndex, end], range);
+    }
     for (let i = start; i < end; i++) {
       const current = values[i];
       if (current <= pivot) {
