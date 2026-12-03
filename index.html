@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratório interativo de dez algoritmos de ordenação, do Bubble Sort ao Bucket Sort.">
+  <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+  <title>Laboratório de ordenação</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f3f5f9;
+  --white: #fff;
+  --ink: #172139;
+  --muted: #4e5c74;
+  --line: #d8dfeb;
+  --navy: #111d35;
+  --blue: #294ca5;
+  --pale: #eef3ff;
+  --lime: #d7f88a;
+  --active: #fff0b6;
+  --radius: 1.2rem;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, figure { margin: 0; }
+h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
+h2 { font-size: clamp(1.4rem, 3.8vw, 1.8rem); }
+h3 { font-size: 1.17rem; }
+button, select, input { font: inherit; }
+a { color: var(--blue); text-underline-offset: .19em; }
+:focus-visible { outline: 3px solid #935210; outline-offset: 3px; }
+.wrap { width: min(74rem, 100% - 2rem); margin-inline: auto; }
+.hero { background: var(--navy); color: white; border-bottom: 4px solid var(--lime); overflow: hidden; }
+.hero-content { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding: clamp(1.8rem, 5vw, 3.1rem) 0; }
+.hero h1 { max-width: 18ch; font-size: clamp(2.3rem, 5.2vw, 4.1rem); line-height: .99; letter-spacing: -.058em; }
+.hero p { color: #dce5f8; margin-top: .8rem; max-width: 50ch; }
+.hero-preview { display: flex; align-items: end; gap: .45rem; height: 7rem; padding-bottom: .1rem; }
+.hero-preview span {
+  display: grid; place-items: end center; width: 3rem; height: var(--h); background: #a3b7ee;
+  color: var(--navy); border-radius: .38rem .38rem .16rem .16rem; padding-bottom: .23rem; font-weight: 750;
+}
+.hero-preview span:nth-child(2) { background: #b6c7f6; }
+.hero-preview span:nth-child(3) { background: #caddfa; }
+.hero-preview span:last-child { background: var(--lime); }
+.stack { padding-block: 1.15rem; display: grid; gap: 1rem; }
+.card { min-width: 0; background: var(--white); border-radius: var(--radius); border: 1px solid var(--line); padding: clamp(1rem, 3vw, 1.55rem); }
+.section-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1rem; }
+.section-head p, .muted { margin-top: .35rem; color: var(--muted); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+button, select, input { min-height: 2.75rem; border: 1px solid #aab8d1; border-radius: .55rem; background: white; color: var(--ink); }
+button { padding: .48rem .75rem; font-weight: 650; cursor: pointer; }
+button:not(:disabled):hover { background: var(--pale); }
+button:disabled { background: #f0f2f6; border-color: #d7deea; color: #5c687c; cursor: default; }
+button.primary:not(:disabled) { background: var(--blue); color: white; border-color: var(--blue); }
+button.primary:not(:disabled):hover { background: #1f3c85; }
+.square { width: 2.75rem; font-size: 1.23rem; }
+#length { min-width: 4.5rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.inputs, .track { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.65rem, 1fr)); gap: .5rem; }
+.inputs { margin-block: .85rem; }
+.input-cell { display: grid; gap: .15rem; min-width: 0; }
+.input-cell label { text-align: center; color: var(--muted); font-size: .84rem; }
+.input-cell input {
+  width: 100%; min-width: 0; padding-inline: .2rem; text-align: center;
+  font-weight: 650; font-variant-numeric: tabular-nums; appearance: textfield;
+}
+.input-cell input::-webkit-inner-spin-button, .input-cell input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.input-cell input[aria-invalid="true"] { border: 2px solid #a23531; }
+.setup-bottom { display: grid; align-items: end; justify-content: space-between; grid-template-columns: minmax(11rem, 20.5rem) auto; gap: .65rem 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.setup-bottom label, .speed label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .2rem; }
+select { padding: .4rem .65rem; max-width: 100%; }
+#algorithm { width: 100%; }
+#input-error { margin-top: .85rem; color: #9d2c28; }
+.simulation { scroll-margin-top: .7rem; }
+#step-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(16rem,1fr); gap: .85rem; margin-block: .85rem; }
+.sequence, .explanation { padding: .85rem; border-radius: .8rem; }
+.sequence { background: #eff2f9; min-height: 9rem; }
+.track { list-style: none; margin: 0; padding: 0; min-height: 4.3rem; grid-template-columns: repeat(auto-fill, minmax(3.55rem, 1fr)); }
+.tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: 4rem; background: white; border: 1px solid #c7d1e3; border-radius: .55rem; font-variant-numeric: tabular-nums;
+}
+.tile small { font-size: .79rem; color: var(--muted); }
+.tile strong { font-size: 1.16rem; }
+.tile.in-range { background: #dfe9ff; }
+.tile.is-active { background: var(--active); border: 2px solid #89682c; }
+.tile.is-done { background: #e9f9c3; border-color: #9fb65f; }
+.explanation { background: var(--navy); color: white; min-height: 12rem; }
+.explanation p:last-child { margin-top: .45rem; color: #e1e7fa; }
+.step-kind { color: var(--lime); font-size: .86rem; font-weight: 650; margin-bottom: .25rem; }
+.auxiliary { margin-top: .75rem; border-top: 1px solid #ccd6e9; padding-top: .6rem; color: var(--muted); overflow-wrap: anywhere; }
+.playback { display: flex; justify-content: space-between; align-items: end; gap: .75rem; flex-wrap: wrap; }
+.speed { display: flex; align-items: center; gap: .5rem; }
+.speed label { margin: 0; }
+.result-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 1.3rem; margin-top: 1rem; }
+.complexity { margin: .7rem 0 0; }
+.complexity div { display: grid; grid-template-columns: 7.2rem 1fr; gap: .65rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+.complexity dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.chart { border-radius: .8rem; padding: .9rem; background: var(--pale); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: .65rem 0; padding: 0; list-style: none; font-size: .83rem; }
+.chart-legend li { display: flex; align-items: center; gap: .3rem; }
+.chart-legend li::before { content: ''; width: 1.05rem; border-top: 3px solid #276742; }
+.chart-legend .chart-average::before { border-top: 3px dashed #3152b5; }
+.chart-legend .chart-worst::before { border-top: 3px dotted #8d3e37; }
+.axis-label { color: var(--muted); font-size: .84rem; }
+.axis-x { text-align: center; margin-bottom: .55rem; }
+#timing-plot { display: block; width: 100%; height: 13rem; }
+#timing-status, details { color: var(--muted); font-size: .9rem; }
+#timing-status:not(:empty), details p { margin-block: .45rem; }
+.chart table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart caption { text-align: left; margin: .3rem 0; }
+.chart td, .chart th { padding: .2rem .3rem; text-align: right; border-bottom: 1px solid #ccd8ef; }
+summary { cursor: pointer; text-underline-offset: .18em; }
+.footer { padding: 0 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.footer details { margin-top: .35rem; }
+.footer ul { padding-left: 1.25rem; }
+
+@media (max-width: 48rem) {
+  .stage, .result-grid { grid-template-columns: minmax(0,1fr); }
+  .hero-preview { height: 5.5rem; }
+  .hero-preview span { width: 2.1rem; }
+  .explanation { min-height: 7.8rem; }
+}
+@media (max-width: 32rem) {
+  .hero-preview { display: none; }
+  .setup-bottom { grid-template-columns: minmax(0,1fr); }
+}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-content">
+      <div>
+        <h1>Laboratório de ordenação</h1>
+        <p>Monte uma lista e acompanhe como diferentes algoritmos colocam os mesmos números em ordem crescente.</p>
+      </div>
+      <div class="hero-preview" aria-hidden="true">
+        <span style="--h:28%">2</span><span style="--h:48%">5</span><span style="--h:66%">8</span><span style="--h:84%">12</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <form id="setup" class="card" novalidate>
+      <div class="section-head">
+        <div>
+          <h2>Monte sua lista</h2>
+        </div>
+        <div class="actions">
+          <button type="button" class="square" id="remove" aria-label="Remover último valor">−</button>
+          <output id="length" aria-live="polite"></output>
+          <button type="button" class="square" id="add" aria-label="Adicionar valor">+</button>
+          <button type="button" id="shuffle">Misturar</button>
+        </div>
+      </div>
+      <div class="inputs" id="inputs"></div>
+      <div class="setup-bottom">
+        <div>
+          <label for="algorithm">Algoritmo</label>
+          <select id="algorithm"></select>
+        </div>
+        <button class="primary" type="submit">Iniciar ordenação</button>
+      </div>
+      <p id="input-error" role="alert" hidden></p>
+      <noscript><p>Ative o JavaScript para usar o laboratório.</p></noscript>
+    </form>
+
+    <section class="card simulation" aria-labelledby="simulation-title">
+      <div class="section-head">
+        <h2 id="simulation-title">Passo a passo</h2>
+        <p id="step-number"></p>
+      </div>
+      <div class="stage">
+        <div class="sequence">
+          <ol id="track" class="track" aria-label="Estado atual da lista"></ol>
+          <div id="auxiliary" class="auxiliary" hidden></div>
+        </div>
+        <aside class="explanation" aria-labelledby="explanation-title" aria-live="polite" aria-atomic="true">
+          <p id="step-kind" class="step-kind"></p>
+          <h3 id="explanation-title"></h3>
+          <p id="explanation-text"></p>
+        </aside>
+      </div>
+      <div class="playback">
+        <div class="actions">
+          <button type="button" id="previous" disabled>Anterior</button>
+          <button type="button" class="primary" id="next" disabled>Próximo</button>
+          <button type="button" id="play" disabled>Reproduzir</button>
+          <button type="button" id="end" disabled>Ir ao resultado</button>
+        </div>
+        <div class="speed">
+          <label for="speed">Velocidade</label>
+          <select id="speed">
+            <option value="1150">Lenta</option>
+            <option value="650" selected>Normal</option>
+            <option value="250">Rápida</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" tabindex="-1"></h2>
+      <div class="result-grid">
+        <div>
+          <h3>Complexidade teórica</h3>
+          <dl id="complexity" class="complexity"></dl>
+          <p class="muted" id="complexity-note"></p>
+        </div>
+        <section class="chart" aria-labelledby="chart-title">
+          <h3 id="chart-title">Tempo de execução</h3>
+          <p id="timing-status" role="status"></p>
+          <div id="timing-data" hidden>
+            <ul class="chart-legend">
+              <li class="chart-best">Melhor observado</li>
+              <li class="chart-average">Média da amostra</li>
+              <li class="chart-worst">Pior observado</li>
+            </ul>
+            <p class="axis-label">Tempo por ordenação (µs)</p>
+            <canvas id="timing-plot" aria-hidden="true"></canvas>
+            <p class="axis-label axis-x">Quantidade de valores (n)</p>
+            <details>
+              <summary>Ver dados e método de medição</summary>
+              <p>Para cada tamanho, medimos 12 listas, incluindo entradas crescente, decrescente, com repetições e misturadas. Cada valor de tempo é a mediana de três lotes de ordenações, dividida pelo número de execuções por lote. As três linhas mostram o mínimo, a média aritmética e o máximo dessas estimativas.</p>
+              <table>
+                <caption>Tempo em microssegundos (µs)</caption>
+                <thead><tr><th scope="col">n</th><th scope="col">Melhor</th><th scope="col">Média</th><th scope="col">Pior</th></tr></thead>
+                <tbody id="timing-table"></tbody>
+              </table>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p><cite>Laboratório de ordenação</cite> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a></p>
+    <details>
+      <summary>Referências dos algoritmos</summary>
+      <ul>
+        <li><a href="https://algs4.cs.princeton.edu/cheatsheet/">Sedgewick e Wayne — Algorithms, 4th ed.</a></li>
+        <li><a href="https://sedgewick.io/wp-content/themes/sedgewick/papers/1990TightShell.pdf">Weiss e Sedgewick — limites do Shell Sort</a></li>
+        <li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-7-counting-sort-radix-sort-lower-bounds-for-sorting/">MIT OpenCourseWare — Counting Sort e Radix Sort</a></li>
+        <li><a href="https://www.cs.ucf.edu/~sharma/Algorithms_notes.pdf#page=136">Cormen et al. — exercício sobre Bucket Sort</a></li>
+      </ul>
+    </details>
+  </footer>
+  <script>const sortingAlgorithms = [
+  {
+    id: 'bubble', name: 'Bubble Sort',
+    summary: 'Compara vizinhos e leva os maiores valores para o fim a cada passada.',
+    cases: ['Θ(n)', 'Θ(n²)', 'Θ(n²)'], memory: 'Θ(1)',
+    note: 'A versão exibida para assim que completa uma passada sem trocas.',
+    run: bubbleSort,
+  },
+  {
+    id: 'selection', name: 'Selection Sort',
+    summary: 'Procura o menor valor da parte restante e coloca esse valor na sua próxima posição definitiva.',
+    cases: ['Θ(n²)', 'Θ(n²)', 'Θ(n²)'], memory: 'Θ(1)',
+    note: 'A procura pelo mínimo percorre toda a parte restante, qualquer que seja a ordem inicial.',
+    run: selectionSort,
+  },
+  {
+    id: 'insertion', name: 'Insertion Sort',
+    summary: 'Amplia uma parte já ordenada inserindo nela um valor por vez.',
+    cases: ['Θ(n)', 'Θ(n²)', 'Θ(n²)'], memory: 'Θ(1)',
+    note: 'No melhor caso, cada valor já está na posição correta e nenhuma inserção exige deslocamentos.',
+    run: insertionSort,
+  },
+  {
+    id: 'shell', name: 'Shell Sort',
+    summary: 'Aplica a ideia do Insertion Sort a posições separadas por saltos cada vez menores.',
+    cases: ['Θ(n log n)', 'Depende da distribuição', 'Θ(n²)'], memory: 'Θ(1)',
+    note: 'Nesta versão, o salto começa em ⌊n/2⌋ e cai pela metade até 1. A média do gráfico é experimental.',
+    run: shellSort,
+  },
+  {
+    id: 'merge', name: 'Merge Sort',
+    summary: 'Divide a lista em partes menores e depois intercala as partes ordenadas.',
+    cases: ['Θ(n log n)', 'Θ(n log n)', 'Θ(n log n)'], memory: 'Θ(n)',
+    note: 'A versão exibida sempre divide e intercala, ainda que a entrada já esteja ordenada.',
+    run: mergeSort,
+  },
+  {
+    id: 'quick', name: 'Quick Sort',
+    summary: 'Escolhe um pivô, particiona a lista e repete o processo dentro de cada lado.',
+    cases: ['Θ(n log n)', 'Θ(n log n)', 'Θ(n²)'], memory: 'Θ(log n) em média; Θ(n) no pior caso',
+    note: 'O último valor do trecho é o pivô. A média teórica pressupõe permutações aleatórias de valores distintos.',
+    run: quickSort,
+  },
+  {
+    id: 'heap', name: 'Heap Sort',
+    summary: 'Organiza os valores em um heap máximo e move a raiz para o fim a cada extração.',
+    cases: ['Θ(n) com valores iguais', 'Θ(n log n)', 'Θ(n log n)'], memory: 'Θ(1)',
+    note: 'Com todos os valores iguais, cada ajuste para logo na raiz. A média teórica considera valores distintos em ordem aleatória.',
+    run: heapSort,
+  },
+  {
+    id: 'counting', name: 'Counting Sort',
+    summary: 'Conta a frequência de cada inteiro e reconstrói a lista em ordem crescente.',
+    cases: ['Θ(n + k)', 'Θ(n + k)', 'Θ(n + k)'], memory: 'Θ(k)',
+    note: 'k é a amplitude dos valores mais 1, ou seja, máximo − mínimo + 1. Uma amplitude grande aumenta o custo mesmo com poucos itens.',
+    run: countingSort,
+  },
+  {
+    id: 'radix', name: 'Radix Sort',
+    summary: 'Agrupa os valores por dígito, começando pelas unidades e preservando a ordem de cada grupo.',
+    cases: ['Θ(d(n + b))', 'Θ(d(n + b))', 'Θ(d(n + b))'], memory: 'Θ(n + b)',
+    note: 'b = 10 e d é o número de dígitos da maior chave. Para tratar negativos, a versão desloca todas as chaves pelo mesmo valor.',
+    run: radixSort,
+  },
+  {
+    id: 'bucket', name: 'Bucket Sort',
+    summary: 'Distribui valores em baldes por faixa, ordena cada balde e reúne os resultados.',
+    cases: ['Θ(n)', 'Θ(n) com distribuição uniforme', 'Θ(n²)'], memory: 'Θ(n)',
+    note: 'Há n baldes, ordenados por inserção. O tempo esperado linear pressupõe chaves independentes e uniformemente distribuídas pelas faixas.',
+    run: bucketSort,
+  },
+];
+
+function makeSteps(input, algorithm) {
+  const values = input.slice();
+  const snapshot = (kind, title, detail, active = [], range = null, auxiliary = '') => ({
+    values: values.slice(), kind, title, detail, active, range, auxiliary,
+  });
+  return [
+    snapshot('inicio', 'Lista inicial', algorithm.summary),
+    ...algorithm.run(values, snapshot),
+    snapshot('fim', 'Lista ordenada', 'Os valores agora estão em ordem crescente. Compare a complexidade e os resultados do gráfico abaixo.'),
+  ];
+}
+
+function exchange(values, left, right) {
+  [values[left], values[right]] = [values[right], values[left]];
+}
+
+function* bubbleSort(values, step) {
+  for (let end = values.length - 1; end > 0; end--) {
+    let moved = false;
+    for (let i = 0; i < end; i++) {
+      const left = values[i];
+      const right = values[i + 1];
+      if (left > right) {
+        exchange(values, i, i + 1);
+        moved = true;
+        if (step) yield step('troca', 'Trocar vizinhos', left + ' é maior que ' + right + '. O maior valor avança uma posição para a direita.', [i, i + 1], [0, end]);
+      } else {
+        if (step) yield step('comparacao', 'Comparar vizinhos', left + ' ≤ ' + right + '. Este par já está na ordem crescente.', [i, i + 1], [0, end]);
+      }
+    }
+    if (!moved) {
+      if (step) yield step('marco', 'Passada sem trocas', 'A parte restante já está ordenada. O algoritmo pode encerrar.');
+      break;
+    }
+    if (step) yield step('marco', 'Maior valor do trecho definido', values[end] + ' chegou à posição ' + (end + 1) + ' e sai das próximas passadas.', [end]);
+  }
+}
+
+function* selectionSort(values, step) {
+  for (let i = 0; i < values.length - 1; i++) {
+    let minimum = i;
+    const range = [i, values.length - 1];
+    for (let j = i + 1; j < values.length; j++) {
+      const oldMinimum = minimum;
+      const isSmaller = values[j] < values[minimum];
+      if (isSmaller) minimum = j;
+      if (step) yield step('comparacao', isSmaller ? 'Atualizar o menor candidato' : 'Manter o menor candidato',
+        values[j] + (isSmaller ? ' < ' : ' ≥ ') + values[oldMinimum] + '. O menor candidato do trecho é ' + values[minimum] + '.',
+        [oldMinimum, j], range);
+    }
+    const chosen = values[minimum];
+    if (minimum !== i) exchange(values, i, minimum);
+    if (step) yield step(minimum === i ? 'marco' : 'troca', 'Fixar o mínimo do trecho',
+      chosen + ' fica na posição definitiva ' + (i + 1) + '.', minimum === i ? [i] : [i, minimum], range);
+  }
+}
+
+function* insertionPass(values, step, gap) {
+  for (let i = gap; i < values.length; i++) {
+    let j = i;
+    while (j >= gap) {
+      const left = values[j - gap];
+      const right = values[j];
+      if (left <= right) {
+        if (step) yield step('comparacao', 'Posição de inserção encontrada', left + ' ≤ ' + right + '. O valor ' + right + ' pode ficar nesta posição do grupo.', [j - gap, j]);
+        break;
+      }
+      exchange(values, j - gap, j);
+      if (step) yield step('troca', 'Deslocar para inserir', right + ' passa para antes de ' + left + ' no grupo de salto ' + gap + '.', [j - gap, j]);
+      j -= gap;
+    }
+  }
+}
+
+function* insertionSort(values, step) {
+  yield* insertionPass(values, step, 1);
+}
+
+function* shellSort(values, step) {
+  for (let gap = Math.floor(values.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    if (step) yield step('marco', 'Salto ' + gap, 'Compare elementos separados por ' + gap + (gap === 1 ? ' posição. Esta passada funciona como Insertion Sort.' : ' posições e ordene cada grupo intercalado.'));
+    yield* insertionPass(values, step, gap);
+  }
+}
+
+function* mergeSort(values, step) {
+  function* split(start, end) {
+    if (start >= end) return;
+    const middle = Math.floor((start + end) / 2);
+    const range = [start, end];
+    if (step) yield step('marco', 'Dividir o trecho', 'Separe as posições ' + (start + 1) + ' a ' + (middle + 1) + ' das posições ' + (middle + 2) + ' a ' + (end + 1) + '.', [middle, middle + 1], range);
+    yield* split(start, middle);
+    yield* split(middle + 1, end);
+    const left = values.slice(start, middle + 1);
+    const right = values.slice(middle + 1, end + 1);
+    let l = 0;
+    let r = 0;
+    for (let index = start; index <= end; index++) {
+      const fromLeft = r === right.length || (l < left.length && left[l] <= right[r]);
+      const detail = step && (l < left.length && r < right.length
+        ? 'Entre ' + left[l] + ' e ' + right[r] + ', copie o menor. Em caso de empate, use o grupo esquerdo.'
+        : 'Copie o próximo valor do ' + (fromLeft ? 'grupo esquerdo' : 'grupo direito') + ', pois o outro grupo já terminou.');
+      values[index] = fromLeft ? left[l++] : right[r++];
+      if (step) yield step('escrita', 'Intercalar as duas partes', detail + ' A posição ' + (index + 1) + ' recebe ' + values[index] + '.', [index], range,
+        'Ainda a copiar · Esquerda: ' + (left.slice(l).join(', ') || 'vazia') + ' · Direita: ' + (right.slice(r).join(', ') || 'vazia'));
+    }
+  }
+  yield* split(0, values.length - 1);
+}
+
+function* quickSort(values, step) {
+  function* partition(start, end) {
+    if (start >= end) return;
+    const pivot = values[end];
+    const range = [start, end];
+    let boundary = start;
+    if (step) yield step('marco', 'Escolher o pivô', 'O último valor do trecho, ' + pivot + ', separará os valores menores ou iguais dos maiores.', [end], range);
+    for (let i = start; i < end; i++) {
+      const current = values[i];
+      if (current <= pivot) {
+        const destination = boundary++;
+        if (i !== destination) exchange(values, i, destination);
+        if (step) yield step(i === destination ? 'comparacao' : 'troca', 'Manter no lado esquerdo do pivô',
+          current + ' ≤ ' + pivot + '. Esse valor fica na posição ' + (destination + 1) + ' da parte esquerda.', [destination, i], range);
+      } else {
+        if (step) yield step('comparacao', 'Deixar no lado direito do pivô', current + ' > ' + pivot + '. Esse valor permanece na parte dos maiores.', [i, end], range);
+      }
+    }
+    if (boundary !== end) exchange(values, boundary, end);
+    if (step) yield step(boundary === end ? 'marco' : 'troca', 'Fixar o pivô', pivot + ' ocupa sua posição definitiva, a posição ' + (boundary + 1) + '.', [boundary, end], range);
+    yield* partition(start, boundary - 1);
+    yield* partition(boundary + 1, end);
+  }
+  yield* partition(0, values.length - 1);
+}
+
+function* heapSort(values, step) {
+  function* sift(root, length) {
+    const range = [0, length - 1];
+    while (2 * root + 1 < length) {
+      const left = 2 * root + 1;
+      const right = left + 1;
+      const child = right < length && values[right] > values[left] ? right : left;
+      const parent = values[root];
+      const largestChild = values[child];
+      if (parent >= largestChild) {
+        if (step) yield step('comparacao', 'Manter o pai no heap', parent + ' ≥ ' + largestChild + '. O pai já é maior ou igual ao maior filho.', [root, child], range);
+        break;
+      }
+      exchange(values, root, child);
+      if (step) yield step('troca', 'Subir o maior filho', largestChild + ' sobe acima de ' + parent + '. O ajuste continua na posição para a qual o pai desceu.', [root, child], range);
+      root = child;
+    }
+  }
+  if (values.length < 2) return;
+  if (step) yield step('marco', 'Construir o heap máximo', 'Na lista, a posição p tem filhos nas posições 2p e 2p + 1, quando existem. Os ajustes sobem os maiores valores.');
+  for (let parent = Math.floor(values.length / 2) - 1; parent >= 0; parent--) yield* sift(parent, values.length);
+  for (let end = values.length - 1; end > 0; end--) {
+    const maximum = values[0];
+    exchange(values, 0, end);
+    if (step) yield step('troca', 'Extrair o máximo', maximum + ' sai da raiz e fica na posição definitiva ' + (end + 1) + '.', [0, end], [0, end]);
+    yield* sift(0, end);
+  }
+}
+
+function* countingSort(values, step) {
+  if (values.length < 2) return;
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const counts = Array(maximum - minimum + 1).fill(0);
+  if (step) yield step('marco', 'Preparar as contagens', 'A faixa de ' + minimum + ' até ' + maximum + ' tem ' + counts.length + ' posições no vetor de frequências.');
+  for (let i = 0; i < values.length; i++) {
+    const value = values[i];
+    counts[value - minimum]++;
+    if (step) yield step('grupo', 'Contar uma ocorrência', value + ' aparece ' + counts[value - minimum] + ' vez(es) entre os valores já lidos.', [i]);
+  }
+  let position = 0;
+  for (let i = 0; i < counts.length; i++) {
+    for (let repeat = 0; repeat < counts[i]; repeat++) {
+      const value = i + minimum;
+      values[position] = value;
+      if (step) yield step('escrita', 'Reconstruir em ordem crescente', 'A frequência de ' + value + ' determina quantas vezes ele entra na lista. Escreva ' + value + ' na posição ' + (position + 1) + '.', [position]);
+      position++;
+    }
+  }
+}
+
+function* radixSort(values, step) {
+  if (values.length < 2) return;
+  const offset = Math.max(0, -Math.min(...values));
+  const maximum = Math.max(...values) + offset;
+  if (step && offset) yield step('marco', 'Deslocar as chaves', 'Use a chave valor + ' + offset + ' para calcular dígitos. Essa transformação mantém a ordem e permite números negativos.');
+  for (let place = 1; place <= Math.max(1, maximum); place *= 10) {
+    const groups = Array.from({length: 10}, () => []);
+    for (let i = 0; i < values.length; i++) {
+      const value = values[i];
+      const digit = Math.floor((value + offset) / place) % 10;
+      groups[digit].push(value);
+      if (step) yield step('grupo', 'Agrupar pelo dígito', 'Na casa de peso ' + place + ', a chave de ' + value + ' tem dígito ' + digit + '. Coloque o valor ao fim do grupo ' + digit + '.', [i], null,
+        'Grupo ' + digit + ' · ' + groups[digit].join(', '));
+    }
+    let position = 0;
+    for (const [digit, group] of groups.entries()) {
+      for (const value of group) {
+        values[position] = value;
+        if (step) yield step('escrita', 'Reunir os grupos em ordem', 'Retire ' + value + ' do grupo ' + digit + ' e escreva na posição ' + (position + 1) + ', mantendo a ordem interna do grupo.', [position]);
+        position++;
+      }
+    }
+  }
+}
+
+function* bucketSort(values, step) {
+  if (values.length < 2) return;
+  const minimum = Math.min(...values);
+  const span = Math.max(...values) - minimum + 1;
+  const buckets = Array.from({length: values.length}, () => []);
+  for (let i = 0; i < values.length; i++) {
+    const value = values[i];
+    const bucket = Math.floor((value - minimum) * buckets.length / span);
+    buckets[bucket].push(value);
+    if (step) yield step('grupo', 'Distribuir por faixa', value + ' pertence à faixa do balde ' + (bucket + 1) + ' de ' + buckets.length + '.', [i], null,
+      'Balde ' + (bucket + 1) + ' · ' + buckets[bucket].join(', '));
+  }
+  let position = 0;
+  for (const [index, bucket] of buckets.entries()) {
+    for (let i = 1; i < bucket.length; i++) {
+      let j = i;
+      while (j > 0) {
+        const left = bucket[j - 1];
+        const right = bucket[j];
+        if (left <= right) {
+          if (step) yield step('comparacao', 'Checar a ordem dentro do balde ' + (index + 1),
+            left + ' ≤ ' + right + '. Estes vizinhos já estão na ordem crescente.');
+          break;
+        }
+        exchange(bucket, j - 1, j);
+        if (step) yield step('troca', 'Ordenar dentro do balde ' + (index + 1),
+          right + ' passa para antes de ' + left + ' dentro do balde.', [], null, 'Balde ' + (index + 1) + ' · ' + bucket.join(', '));
+        j--;
+      }
+    }
+    for (const value of bucket) {
+      values[position] = value;
+      if (step) yield step('escrita', 'Concatenar os baldes', 'Copie ' + value + ' do balde ' + (index + 1) + ' para a posição ' + (position + 1) + '.', [position]);
+      position++;
+    }
+  }
+}
+
+const benchmarkSizes = [1, 5, 10, 15, 20, 25, 30];
+const timeUnits = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 3});
+const timeSeries = [
+  {key: 'min', color: '#276742', dash: []},
+  {key: 'mean', color: '#3152b5', dash: [7, 4]},
+  {key: 'max', color: '#8d3e37', dash: [2, 4]},
+];
+
+function benchmarkInputs(size) {
+  const sorted = Array.from({length: size}, (_, index) => index * 3);
+  const samples = [
+    sorted,
+    sorted.slice().reverse(),
+    Array(size).fill(7),
+    sorted.map((_, index) => index % 3),
+    sorted.map((_, index) => index === size - 1 ? 999 : size - index),
+  ];
+  let seed = 49297;
+  for (let trial = 0; trial < 7; trial++) {
+    const input = sorted.slice();
+    for (let i = input.length - 1; i > 0; i--) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      exchange(input, i, Math.floor(seed / 4294967296 * (i + 1)));
+    }
+    samples.push(input);
+  }
+  return samples;
+}
+
+function measureSort(input, algorithm) {
+  function batch(count) {
+    const lists = Array.from({length: count}, () => input.slice());
+    const start = performance.now();
+    for (const values of lists) algorithm.run(values).next();
+    return performance.now() - start;
+  }
+
+  let count = 64;
+  while (count < 4096 && batch(count) < 0.6) count *= 2;
+  const timings = [batch(count), batch(count), batch(count)].sort((a, b) => a - b);
+  return timings[1] * 1000 / count;
+}
+
+function benchmarkAtSize(size, algorithm) {
+  const times = benchmarkInputs(size).map(input => measureSort(input, algorithm));
+  return {
+    size,
+    min: Math.min(...times),
+    mean: times.reduce((sum, time) => sum + time, 0) / times.length,
+    max: Math.max(...times),
+  };
+}
+
+function drawTimingPlot(canvas, points) {
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(bounds.width * ratio);
+  canvas.height = Math.round(bounds.height * ratio);
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.scale(ratio, ratio);
+  const largest = Math.max(...points.map(point => point.max));
+  const rawTick = largest / 4 || 0.25;
+  const magnitude = 10 ** Math.floor(Math.log10(rawTick));
+  const interval = ([1, 2, 2.5, 5, 10].find(value => value >= rawTick / magnitude) ?? 10) * magnitude;
+  const yTop = Math.ceil(largest / interval) * interval || 1;
+  const left = 45;
+  const right = bounds.width - 14;
+  const top = 10;
+  const bottom = bounds.height - 25;
+  const x = n => left + (n - 1) / 29 * (right - left);
+  const y = value => bottom - value / yTop * (bottom - top);
+  context.font = '12px system-ui, sans-serif';
+  context.fillStyle = '#43536f';
+  context.strokeStyle = '#ccd8ef';
+  context.textAlign = 'right';
+  context.textBaseline = 'middle';
+  for (let i = 0; i <= Math.round(yTop / interval); i++) {
+    const tick = i * interval;
+    context.beginPath();
+    context.moveTo(left, y(tick));
+    context.lineTo(right, y(tick));
+    context.stroke();
+    context.fillText(timeUnits.format(tick), left - 7, y(tick));
+  }
+  context.beginPath();
+  context.moveTo(left, top);
+  context.lineTo(left, bottom);
+  context.stroke();
+  context.textAlign = 'center';
+  for (const point of points) context.fillText(point.size, x(point.size), bottom + 13);
+  for (const line of [...timeSeries].reverse()) {
+    context.strokeStyle = line.color;
+    context.fillStyle = line.color;
+    context.lineWidth = 2;
+    context.setLineDash(line.dash);
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(x(point.size), y(point[line.key]));
+      else context.lineTo(x(point.size), y(point[line.key]));
+    });
+    context.stroke();
+    context.setLineDash([]);
+    for (const point of points) {
+      context.beginPath();
+      context.arc(x(point.size), y(point[line.key]), 2.7, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+}
+
+const byId = id => document.getElementById(id);
+const setup = byId('setup');
+const inputs = byId('inputs');
+const error = byId('input-error');
+const selectAlgorithm = byId('algorithm');
+const previous = byId('previous');
+const next = byId('next');
+const play = byId('play');
+const end = byId('end');
+const speed = byId('speed');
+const track = byId('track');
+const results = byId('results');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const timingData = byId('timing-data');
+const timingStatus = byId('timing-status');
+const timingPlot = byId('timing-plot');
+const stepLabels = {
+  inicio: 'Preparação', comparacao: 'Comparação', troca: 'Movimento', marco: 'Etapa',
+  grupo: 'Agrupamento', escrita: 'Escrita', fim: 'Conclusão',
+};
+let frames = [];
+let cursor = 0;
+let timer = null;
+const completedTimings = new Map();
+let timingRun = null;
+let visibleTimings = null;
+
+function algorithm() {
+  return sortingAlgorithms.find(item => item.id === selectAlgorithm.value);
+}
+
+function addCell(value = '') {
+  const position = inputs.childElementCount + 1;
+  const cell = document.createElement('div');
+  const label = document.createElement('label');
+  const field = document.createElement('input');
+  cell.className = 'input-cell';
+  field.id = 'number-' + position;
+  field.type = 'number';
+  field.min = '-999';
+  field.max = '999';
+  field.step = '1';
+  field.required = true;
+  field.value = value;
+  label.htmlFor = field.id;
+  label.textContent = 'Pos. ' + position;
+  cell.append(label, field);
+  inputs.append(cell);
+}
+
+function valuesFromFields(showErrors = false) {
+  const fields = [...inputs.querySelectorAll('input')];
+  const invalid = fields.find(field => !field.validity.valid);
+  fields.forEach(field => field.toggleAttribute('aria-invalid', false));
+  error.hidden = !showErrors || !invalid;
+  if (showErrors && invalid) {
+    invalid.setAttribute('aria-invalid', 'true');
+    error.textContent = 'Preencha a posição ' + (fields.indexOf(invalid) + 1) + ' com um inteiro entre −999 e 999.';
+    invalid.focus();
+  }
+  return invalid ? null : fields.map(field => field.valueAsNumber);
+}
+
+function drawTrack(frame, animate) {
+  const oldPositions = new Map();
+  if (animate && !reducedMotion.matches) {
+    for (const tile of track.children) oldPositions.set(tile.dataset.key, tile.getBoundingClientRect());
+  }
+  const seen = new Map();
+  const tiles = frame.values.map((value, index) => {
+    const tile = document.createElement('li');
+    const position = document.createElement('small');
+    const label = document.createElement('strong');
+    const occurrence = (seen.get(value) || 0) + 1;
+    seen.set(value, occurrence);
+    tile.dataset.key = value + ':' + occurrence;
+    tile.className = 'tile';
+    const active = frame.active.includes(index);
+    const inRange = frame.range && index >= frame.range[0] && index <= frame.range[1];
+    tile.classList.toggle('in-range', Boolean(inRange));
+    tile.classList.toggle('is-active', active);
+    tile.classList.toggle('is-done', frame.kind === 'fim');
+    tile.setAttribute('aria-label', 'Posição ' + (index + 1) + ': ' + value + (active ? ', em foco' : inRange ? ', trecho ativo' : ''));
+    position.textContent = 'Pos. ' + (index + 1);
+    label.textContent = value;
+    tile.append(position, label);
+    return tile;
+  });
+  track.replaceChildren(...tiles);
+  if (!oldPositions.size || typeof Element.prototype.animate !== 'function') return;
+  for (const tile of tiles) {
+    const old = oldPositions.get(tile.dataset.key);
+    const current = tile.getBoundingClientRect();
+    if (old && (old.left !== current.left || old.top !== current.top)) {
+      const delta = 'translate(' + (old.left - current.left) + 'px,' + (old.top - current.top) + 'px)';
+      tile.animate([{transform: delta, zIndex: 1}, {transform: 'translate(0,0)', zIndex: 1}],
+        {duration: 210, easing: 'ease-out'});
+    } else if (!old) {
+      tile.animate([{opacity: .45}, {opacity: 1}], {duration: 210});
+    }
+  }
+}
+
+function drawFrame(frame, animate = false) {
+  drawTrack(frame, animate);
+  byId('step-kind').textContent = stepLabels[frame.kind];
+  byId('explanation-title').textContent = frame.title;
+  byId('explanation-text').textContent = frame.detail;
+  byId('auxiliary').hidden = !frame.auxiliary;
+  byId('auxiliary').textContent = frame.auxiliary || '';
+}
+
+function updateButtons() {
+  const playing = timer !== null;
+  const finished = !frames.length || cursor === frames.length - 1;
+  previous.disabled = !frames.length || cursor === 0;
+  next.disabled = finished;
+  play.disabled = finished;
+  end.disabled = finished;
+  play.textContent = playing ? 'Pausar' : 'Reproduzir';
+  byId('explanation-title').closest('aside').setAttribute('aria-live', playing ? 'off' : 'polite');
+}
+
+function stopPlayback() {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+}
+
+function resetDraft() {
+  stopPlayback();
+  frames = [];
+  cursor = 0;
+  timingRun = null;
+  results.hidden = true;
+  const count = inputs.childElementCount;
+  byId('length').textContent = count + ' / 30';
+  byId('remove').disabled = count === 1;
+  byId('add').disabled = count === 30;
+  byId('shuffle').disabled = count === 1;
+  byId('step-number').textContent = '';
+  drawFrame({
+    values: valuesFromFields() || [], active: [], kind: 'inicio',
+    title: 'Pronto para começar?',
+    detail: algorithm().summary,
+  });
+  updateButtons();
+}
+
+function showTimingPoints(points) {
+  visibleTimings = points;
+  timingData.hidden = false;
+  timingStatus.textContent = points.some(point => point.min === 0)
+    ? 'Alguns tempos ficaram abaixo da precisão do relógio deste navegador.'
+    : '';
+  byId('timing-table').replaceChildren(...points.map(point => {
+    const row = document.createElement('tr');
+    const size = document.createElement('th');
+    size.scope = 'row';
+    size.textContent = point.size;
+    row.append(size, ...timeSeries.map(line => {
+      const cell = document.createElement('td');
+      const value = point[line.key];
+      cell.textContent = value < 0.001 ? '< 0,001' : timeUnits.format(value);
+      return cell;
+    }));
+    return row;
+  }));
+  drawTimingPlot(timingPlot, points);
+}
+
+function loadTimings(selected) {
+  const cached = completedTimings.get(selected.id);
+  if (cached) {
+    showTimingPoints(cached);
+    return;
+  }
+  if (timingRun?.algorithm === selected) return;
+  const job = {algorithm: selected, points: []};
+  timingRun = job;
+  visibleTimings = null;
+  timingData.hidden = true;
+  timingStatus.textContent = 'Medindo o tempo de execução…';
+
+  function nextSize() {
+    if (timingRun !== job) return;
+    job.points.push(benchmarkAtSize(benchmarkSizes[job.points.length], selected));
+    if (job.points.length < benchmarkSizes.length) {
+      setTimeout(nextSize, 0);
+    } else {
+      completedTimings.set(selected.id, job.points);
+      timingRun = null;
+      showTimingPoints(job.points);
+    }
+  }
+  setTimeout(nextSize, 0);
+}
+
+function drawResults() {
+  const selected = algorithm();
+  byId('results-title').textContent = 'Resultado · ' + selected.name;
+  byId('complexity').replaceChildren(...[
+    ['Melhor caso', selected.cases[0]], ['Caso médio', selected.cases[1]],
+    ['Pior caso', selected.cases[2]], ['Memória auxiliar', selected.memory],
+  ].map(([label, value]) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = value;
+    row.append(term, description);
+    return row;
+  }));
+  byId('complexity-note').textContent = selected.note + ' n é o número de valores.';
+  loadTimings(selected);
+}
+
+function goTo(index) {
+  const active = document.activeElement;
+  cursor = index;
+  const finished = cursor === frames.length - 1;
+  if (finished) stopPlayback();
+  updateButtons();
+  drawFrame(frames[cursor], cursor > 0 && !finished);
+  byId('step-number').textContent = finished ? 'Ordenação concluída' : 'Passo ' + cursor + ' de ' + (frames.length - 2);
+  results.hidden = !finished;
+  if (finished) {
+    drawResults();
+    if (active === next || active === end || active === play) {
+      byId('results-title').focus({preventScroll: true});
+      byId('results-title').scrollIntoView({block: 'nearest'});
+    }
+  } else if (active === previous && previous.disabled) {
+    next.focus({preventScroll: true});
+  }
+}
+
+function startPlayback() {
+  timer = setInterval(() => goTo(cursor + 1), Number(speed.value));
+  updateButtons();
+}
+
+sortingAlgorithms.forEach(item => {
+  const option = document.createElement('option');
+  option.value = item.id;
+  option.textContent = item.name;
+  selectAlgorithm.append(option);
+});
+[23, 12, 1, 8, 34, 54, 2, 3].forEach(addCell);
+resetDraft();
+
+inputs.addEventListener('input', resetDraft);
+selectAlgorithm.addEventListener('change', resetDraft);
+byId('add').addEventListener('click', () => {
+  if (inputs.childElementCount >= 30) return;
+  addCell();
+  resetDraft();
+  if (byId('add').disabled) inputs.lastElementChild.querySelector('input').focus();
+});
+byId('remove').addEventListener('click', () => {
+  if (inputs.childElementCount <= 1) return;
+  inputs.lastElementChild.remove();
+  resetDraft();
+  if (byId('remove').disabled) byId('add').focus();
+});
+byId('shuffle').addEventListener('click', () => {
+  const values = valuesFromFields(true);
+  if (!values) return;
+  const original = values.slice();
+  for (let i = values.length - 1; i > 0; i--) exchange(values, i, Math.floor(Math.random() * (i + 1)));
+  if (values.every((value, index) => value === original[index])) {
+    const different = values.findIndex(value => value !== values[0]);
+    if (different !== -1) exchange(values, 0, different);
+  }
+  [...inputs.querySelectorAll('input')].forEach((field, index) => { field.value = values[index]; });
+  resetDraft();
+});
+setup.addEventListener('submit', event => {
+  event.preventDefault();
+  const values = valuesFromFields(true);
+  if (!values) return;
+  stopPlayback();
+  frames = makeSteps(values, algorithm());
+  goTo(0);
+  byId('simulation-title').scrollIntoView({block: 'nearest'});
+  next.focus({preventScroll: true});
+});
+previous.addEventListener('click', () => { stopPlayback(); goTo(cursor - 1); });
+next.addEventListener('click', () => { stopPlayback(); goTo(cursor + 1); });
+end.addEventListener('click', () => goTo(frames.length - 1));
+play.addEventListener('click', () => {
+  if (timer === null) startPlayback();
+  else { stopPlayback(); updateButtons(); }
+});
+speed.addEventListener('change', () => {
+  if (timer !== null) { stopPlayback(); startPlayback(); }
+});
+window.addEventListener('resize', () => {
+  if (!results.hidden && visibleTimings) drawTimingPlot(timingPlot, visibleTimings);
+});
+</script>
+</body>
+</html>
